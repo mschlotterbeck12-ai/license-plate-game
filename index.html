@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>🚗 Family License Plate Game</title>
+<style>
+  :root{
+    --bg:#0b1026; --bg2:#131a3a; --ink:#eaf0ff; --muted:#9fb0d8;
+    --gold:#ffd24a; --line:#2a3566;
+    --c1:#ff6b6b; --c2:#4dd4ac; --c3:#5aa9ff; --c4:#ffa94d;
+    --c5:#c08bff; --c6:#ff7ad9; --c7:#7cf0bd; --c8:#ffe066;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #1b2a6b 0%, transparent 60%),
+      linear-gradient(180deg,var(--bg) 0%, #070a1c 100%);
+    color:var(--ink); min-height:100vh; -webkit-text-size-adjust:100%;
+  }
+  header{
+    text-align:center; padding:18px 14px 6px;
+  }
+  h1{
+    margin:0; font-size:clamp(22px,5vw,34px); letter-spacing:.5px;
+    background:linear-gradient(90deg,#fff,#ffd24a 60%,#ff8a3c);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:0 2px 20px rgba(255,210,74,.15);
+  }
+  .sub{color:var(--muted); font-size:13px; margin-top:4px}
+  .wrap{max-width:1000px; margin:0 auto; padding:8px 12px 60px}
+
+  .bar{
+    display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:center;
+    margin:10px 0 6px;
+  }
+  .pill{
+    background:var(--bg2); border:1px solid var(--line); border-radius:999px;
+    padding:8px 14px; font-size:14px; display:flex; align-items:center; gap:8px;
+  }
+  .pill b{color:var(--gold)}
+  button, input{font-family:inherit}
+  .btn{
+    background:linear-gradient(180deg,#2b3a78,#1c2658);
+    color:var(--ink); border:1px solid var(--line); border-radius:10px;
+    padding:9px 14px; font-size:14px; cursor:pointer; transition:.15s;
+  }
+  .btn:hover{filter:brightness(1.15)}
+  .btn.ghost{background:transparent}
+  .btn.danger{border-color:#5a2a3a; color:#ff9bb0}
+
+  /* Map */
+  .mapcard{
+    margin-top:8px; background:linear-gradient(180deg,#0e1430,#0a0f24);
+    border:1px solid var(--line); border-radius:18px; padding:8px;
+    box-shadow:0 20px 60px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  svg{width:100%; height:auto; display:block; touch-action:manipulation}
+  path.state{
+    fill:#19224a; stroke:#39477f; stroke-width:.6;
+    cursor:pointer; transition:fill .25s, filter .25s;
+  }
+  path.state:hover{filter:brightness(1.35)}
+  path.state.spotted{stroke:#fff; stroke-width:.8}
+  .legend{display:flex; flex-wrap:wrap; gap:8px 14px; justify-content:center; margin:12px 0 2px}
+  .legend .item{display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted)}
+  .dot{width:12px; height:12px; border-radius:50%; display:inline-block}
+
+  .feed{margin-top:14px}
+  .feed h3{font-size:14px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin:0 0 8px}
+  .feed .row{
+    display:flex; justify-content:space-between; gap:10px; font-size:14px;
+    padding:7px 10px; border-bottom:1px solid rgba(255,255,255,.05);
+  }
+  .feed .who{font-weight:600}
+  .feed .when{color:var(--muted); font-size:12px; white-space:nowrap}
+
+  /* tooltip */
+  #tip{
+    position:fixed; pointer-events:none; z-index:50; background:#0a0f24;
+    border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:13px;
+    transform:translate(-50%,-130%); opacity:0; transition:opacity .12s; white-space:nowrap;
+    box-shadow:0 8px 20px rgba(0,0,0,.5);
+  }
+  #tip b{color:var(--gold)}
+
+  /* modal */
+  .modal{
+    position:fixed; inset:0; background:rgba(4,7,18,.78); backdrop-filter:blur(4px);
+    display:flex; align-items:center; justify-content:center; z-index:100; padding:20px;
+  }
+  .modal .card{
+    background:linear-gradient(180deg,#141c40,#0c1228); border:1px solid var(--line);
+    border-radius:18px; padding:26px 22px; max-width:380px; width:100%; text-align:center;
+    box-shadow:0 30px 80px rgba(0,0,0,.6);
+  }
+  .modal h2{margin:0 0 6px}
+  .modal p{color:var(--muted); font-size:14px; margin:0 0 18px}
+  .modal input{
+    width:100%; padding:13px 14px; font-size:16px; border-radius:12px;
+    border:1px solid var(--line); background:#0a0f24; color:var(--ink); margin-bottom:14px; text-align:center;
+  }
+  .modal .swatches{display:flex; gap:8px; justify-content:center; margin-bottom:18px}
+  .modal .sw{width:30px; height:30px; border-radius:50%; cursor:pointer; border:3px solid transparent}
+  .modal .sw.sel{border-color:#fff; transform:scale(1.12)}
+  .big{width:100%; padding:14px; font-size:16px; font-weight:600; border-radius:12px;
+    background:linear-gradient(180deg,#ffd24a,#ff9d2f); color:#241500; border:none; cursor:pointer}
+
+  .banner{
+    text-align:center; font-size:13px; color:#ffd2d2; background:rgba(120,30,40,.3);
+    border:1px solid #5a2a3a; border-radius:10px; padding:10px; margin:10px 0; display:none;
+  }
+  .footer{text-align:center; color:var(--muted); font-size:12px; margin-top:24px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🚗 Family License Plate Game</h1>
+  <div class="sub">Spot a plate from a state? Tap it on the map. Everyone sees it instantly.</div>
+</header>
+
+<div class="wrap">
+  <div id="cfgWarn" class="banner">⚠️ Firebase isn't configured yet — updates won't sync. (See README.)</div>
+
+  <div class="bar">
+    <div class="pill">You: <b id="meName">…</b> <span id="meDot" class="dot"></span></div>
+    <div class="pill">Found: <b id="meCount">0</b> / 51</div>
+    <div class="pill">Total: <b id="totalCount">0</b> / 51</div>
+    <button class="btn ghost" id="changeName">Change name</button>
+    <button class="btn danger" id="resetBtn">Reset game</button>
+  </div>
+
+  <div class="mapcard">
+    <svg id="map" viewBox="0 0 975 610" aria-label="Map of the United States"></svg>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <div class="feed">
+    <h3>Live feed</h3>
+    <div id="feed"></div>
+  </div>
+
+  <div class="footer">Made for road trips ✦ tap a state when you spot its plate</div>
+</div>
+
+<div id="tip"></div>
+
+<div class="modal" id="nameModal" style="display:none">
+  <div class="card">
+    <h2>Who's playing? 🙋</h2>
+    <p>Enter your name and pick a color. Share this site's link with the whole car!</p>
+    <input id="nameInput" placeholder="Your name" maxlength="14" />
+    <div class="swatches" id="swatches"></div>
+    <button class="big" id="joinBtn">Start spotting</button>
+  </div>
+</div>
+
+<!-- Libraries -->
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script src="./firebase-config.js"></script>
+<script>
+/* ============================================================
+   Family License Plate Game
+   ============================================================ */
+const COLORS = ["#ff6b6b","#4dd4ac","#5aa9ff","#ffa94d","#c08bff","#ff7ad9","#7cf0bd","#ffe066"];
+
+// ---- player identity (stored on this device) ----
+function loadMe(){
+  try{ return JSON.parse(localStorage.getItem("lpg_me")||"null"); }catch(e){ return null; }
+}
+function saveMe(m){ localStorage.setItem("lpg_me", JSON.stringify(m)); }
+let me = loadMe();
+
+// ---- Firebase ----
+let db = null, ref = null, connected = false;
+function initFirebase(){
+  const url = (typeof firebaseConfig !== "undefined" && firebaseConfig) ? firebaseConfig.databaseURL : "";
+  const looksReal = /^https:\/\/.+\.(firebaseio\.com|firebasedatabase\.app)/.test(url || "");
+  if(!looksReal){
+    document.getElementById("cfgWarn").style.display = "block";
+    return false;
+  }
+  try{
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+    ref = db.ref("game/states");
+    return true;
+  }catch(e){
+    console.warn("Firebase init failed:", e);
+    document.getElementById("cfgWarn").style.display = "block";
+    return false;
+  }
+}
+
+// state of the game in memory: { FIPS: {name, by, color, at} }
+let game = {};
+let geo = null; // topojson features
+
+// ---- map ----
+const svg = d3.select("#map");
+const path = d3.geoPath();
+const tip = document.getElementById("tip");
+
+async function drawMap(){
+  const us = await fetch("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json").then(r=>r.json());
+  geo = topojson.feature(us, us.objects.states).features;
+  svg.selectAll("path.state")
+    .data(geo).enter().append("path")
+    .attr("class","state")
+    .attr("d", path)
+    .attr("data-id", d=>d.id)
+    .on("click", (e,d)=> onTapState(d))
+    .on("mousemove", (e,d)=> showTip(e,d))
+    .on("mouseleave", hideTip);
+  render();
+}
+
+function showTip(e,d){
+  const g = game[d.id];
+  tip.innerHTML = g ? `${d.properties.name} — <b>${g.by}</b>` : `${d.properties.name}`;
+  tip.style.left = e.clientX+"px";
+  tip.style.top = e.clientY+"px";
+  tip.style.opacity = 1;
+}
+function hideTip(){ tip.style.opacity = 0; }
+
+function onTapState(d){
+  if(!me){ openName(); return; }
+  const g = game[d.id];
+  if(g){
+    // already spotted — allow un-spot only if it was you
+    if(g.by === me.name){
+      writeState(d.id, null);
+    }
+    return;
+  }
+  writeState(d.id, { name:d.properties.name, by:me.name, color:me.color, at:Date.now() });
+}
+
+function writeState(id, val){
+  if(ref){ ref.child(id).set(val); }
+  else { // offline fallback so it still feels alive locally
+    if(val) game[id]=val; else delete game[id];
+    render();
+  }
+}
+
+// ---- render ----
+function render(){
+  svg.selectAll("path.state")
+    .classed("spotted", d=> !!game[d.id])
+    .style("fill", d=> game[d.id] ? game[d.id].color : null);
+
+  const total = Object.keys(game).length;
+  document.getElementById("totalCount").textContent = total;
+  if(me){
+    const mine = Object.values(game).filter(g=>g.by===me.name).length;
+    document.getElementById("meCount").textContent = mine;
+  }
+  renderLegend();
+  renderFeed();
+}
+
+function renderLegend(){
+  // count per player
+  const counts = {};
+  Object.values(game).forEach(g=>{
+    if(!counts[g.by]) counts[g.by]={n:0,color:g.color};
+    counts[g.by].n++;
+  });
+  const arr = Object.entries(counts).sort((a,b)=>b[1].n-a[1].n);
+  const el = document.getElementById("legend");
+  el.innerHTML = arr.length ? arr.map(([name,v])=>
+    `<span class="item"><span class="dot" style="background:${v.color}"></span> ${name} — <b>&nbsp;${v.n}</b></span>`
+  ).join("") : `<span class="item">No plates spotted yet — be the first! 🏁</span>`;
+}
+
+function timeAgo(t){
+  const s = Math.floor((Date.now()-t)/1000);
+  if(s<60) return "just now";
+  const m=Math.floor(s/60); if(m<60) return m+"m ago";
+  const h=Math.floor(m/60); if(h<24) return h+"h ago";
+  return Math.floor(h/24)+"d ago";
+}
+function renderFeed(){
+  const arr = Object.values(game).sort((a,b)=>b.at-a.at).slice(0,12);
+  document.getElementById("feed").innerHTML = arr.length ? arr.map(g=>
+    `<div class="row"><span><span class="dot" style="background:${g.color};vertical-align:middle"></span>
+     <span class="who" style="color:${g.color}">${g.by}</span> spotted <b>${g.name}</b></span>
+     <span class="when">${timeAgo(g.at)}</span></div>`
+  ).join("") : `<div class="row"><span>Waiting for the first plate…</span></div>`;
+}
+setInterval(renderFeed, 30000); // refresh "x ago" labels
+
+// ---- name modal ----
+let pickColor = COLORS[0];
+function buildSwatches(){
+  const sw = document.getElementById("swatches");
+  sw.innerHTML = COLORS.map((c,i)=>`<span class="sw ${i===0?'sel':''}" data-c="${c}" style="background:${c}"></span>`).join("");
+  sw.querySelectorAll(".sw").forEach(el=>{
+    el.onclick=()=>{ sw.querySelectorAll(".sw").forEach(s=>s.classList.remove("sel")); el.classList.add("sel"); pickColor=el.dataset.c; };
+  });
+}
+function openName(){
+  buildSwatches();
+  document.getElementById("nameInput").value = me ? me.name : "";
+  document.getElementById("nameModal").style.display="flex";
+  setTimeout(()=>document.getElementById("nameInput").focus(),50);
+}
+function closeName(){ document.getElementById("nameModal").style.display="none"; }
+document.getElementById("joinBtn").onclick = ()=>{
+  const name = document.getElementById("nameInput").value.trim();
+  if(!name) return;
+  me = { name, color: pickColor };
+  saveMe(me);
+  document.getElementById("meName").textContent = me.name;
+  document.getElementById("meDot").style.background = me.color;
+  closeName(); render();
+};
+document.getElementById("changeName").onclick = openName;
+document.getElementById("resetBtn").onclick = ()=>{
+  if(!confirm("Reset the game for EVERYONE? This clears all spotted plates.")) return;
+  if(ref) ref.set(null); else { game={}; render(); }
+};
+
+// ---- boot ----
+function boot(){
+  if(me){
+    document.getElementById("meName").textContent = me.name;
+    document.getElementById("meDot").style.background = me.color;
+  }
+  const ok = initFirebase();
+  if(ok){
+    ref.on("value", snap=>{
+      game = snap.val() || {};
+      render();
+    });
+  }
+  drawMap().then(()=>{ if(!me) openName(); });
+}
+boot();
+</script>
+</body>
+</html>
