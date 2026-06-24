@@ -205,12 +205,16 @@ let geo = null; // topojson features
 
 // ---- map ----
 const svg = d3.select("#map");
-const path = d3.geoPath();
+let path = d3.geoPath();
 const tip = document.getElementById("tip");
 
 async function drawMap(){
   const us = await fetch("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json").then(r=>r.json());
-  geo = topojson.feature(us, us.objects.states).features;
+  const fc = topojson.feature(us, us.objects.states);
+  geo = fc.features;
+  // us-atlas data is in lon/lat — project it to fit our 975x610 viewBox.
+  const projection = d3.geoAlbersUsa().fitSize([975, 610], fc);
+  path = d3.geoPath(projection);
   svg.selectAll("path.state")
     .data(geo).enter().append("path")
     .attr("class","state")
