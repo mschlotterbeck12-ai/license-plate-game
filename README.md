@@ -1,48 +1,39 @@
 # 🚗 Family License Plate Game
 
 A live, shared license-plate spotting game for road trips. Tap a state when you
-spot its plate — everyone in the car sees it update instantly on a cool map of the US.
+spot its plate — everyone in the car sees it light up instantly on a cool map of
+the United States.
 
-**How to play:** open the site, enter your name + pick a color, and tap states as
-you spot their plates. Whoever taps a state first "claims" it. The live feed and
-leaderboard update on everybody's phone in real time.
+## ▶️ Play now
 
----
+**https://mschlotterbeck12-ai.github.io/license-plate-game/**
 
-## One-time setup (≈ 2 minutes) — turn on live sync
+Share that link with the whole car. Each person enters their name, picks a color,
+and starts tapping states as they spot the plates.
 
-The map and game work on their own, but to make everyone's phones sync you need a
-free Firebase database. No credit card required.
+## How to play
+1. Open the link on your phone.
+2. Enter your name and pick a color.
+3. When you spot a license plate from a state, **tap that state on the map**.
+4. It lights up in your color for *everyone* — first to tap a state claims it.
+5. Watch the **live leaderboard** and **feed** update in real time across all phones.
 
-1. Go to **https://console.firebase.google.com** and click **Add project**.
-   Name it anything (e.g. `plate-game`), accept defaults, skip Google Analytics.
-2. In the left menu open **Build → Realtime Database → Create Database**.
-   - Pick a location, then choose **Start in test mode** → Enable.
-3. In the top-left, click the ⚙️ gear → **Project settings**. Scroll to **Your apps**,
-   click the **`</>` (Web)** icon, give it a nickname, and **Register app**.
-   Firebase shows you a `firebaseConfig = { ... }` block — copy those values.
-4. Open **`firebase-config.js`** in this repo and paste each value in
-   (keep the quotes). Make sure **`databaseURL`** is included.
-5. Commit & push. Done — everyone now syncs live. 🎉
+Tapped one by mistake? Tap your own state again to un-claim it. Need a fresh game?
+Use **Reset game** (clears the board for everybody).
 
-> Test mode lets anyone with the link read/write the game (perfect for family).
-> It auto-expires in 30 days; if you're still road-tripping, in the Realtime
-> Database **Rules** tab set both `.read` and `.write` to `true`.
+## Status: ✅ fully set up
+Live syncing is already connected and working — nothing else to configure.
 
----
-
-## Where it's hosted
-
-This repo is published with **GitHub Pages**. Your live link is:
-
-```
-https://mschlotterbeck12-ai.github.io/license-plate-game/
-```
-
-Share that link with the whole family.
-
----
+> **One future note:** the database runs in Firebase "test mode," which expires
+> around **July 24, 2026**. If you're still playing after that, plates will stop
+> saving. To keep it running forever: in the
+> [Firebase console](https://console.firebase.google.com/project/plate-game-3dc33/database)
+> open **Realtime Database → Rules**, set both `.read` and `.write` to `true`, and
+> click **Publish**.
 
 ## Files
-- `index.html` — the entire game (map, UI, real-time logic)
-- `firebase-config.js` — your database credentials (you fill this in)
+- `index.html` — the entire game (US map, UI, real-time logic)
+- `firebase-config.js` — public Firebase project keys that connect the live sync
+
+---
+*Made for road trips.* 🇺🇸
